@@ -111,5 +111,8 @@ def test_seed_demo_creates_demo_requests_once():
     released = FeatureRequest.objects.get(status="released")
     assert released.versions.count() == 6
     assert released.created_at < released.updated_at
+    from apps.roadmap.models import Release
+
+    assert list(Release.objects.values_list("name", flat=True)) == ["v2.2", "v2.3", "v2.4"]
     # Os votantes extra não conseguem entrar.
     assert not User.objects.get(username="ana").has_usable_password()

@@ -6,6 +6,7 @@
 | Claude Code (Anthropic) | João Estêvão | Apoiar a implementação do fluxo principal (SCRUM-85): API de sessão, pedidos, votos, discussão, avaliação e priorização; ecrãs React WF-01 a WF-05; testes automáticos. |
 | Claude Code (Anthropic) | Santiago Guerrero | Ligar a sugestão de prioridade ao Claude (SCRUM-33): cliente da API com alternativa pela regra do score, aceitação da ordem proposta, testes com a IA simulada. |
 | Claude Code (Anthropic) | Santiago Guerrero | User Stories e rastreabilidade (SCRUM-93): modelos, geração do rascunho com o Claude e formulário de reserva, aprovação pelo PO, ecrãs WF-07 e WF-08, testes. |
+| Claude Code (Anthropic) | Santiago Guerrero | Roadmap (SCRUM-89): releases, milestones, planeamento de pedidos, dependências com deteção de bloqueios e ciclos, timeline WF-09, dados de demonstração e testes. |
 
 ## IA dentro da aplicação
 
