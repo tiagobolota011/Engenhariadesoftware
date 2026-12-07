@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth/AuthContext'
 import { AuthProvider } from './auth/AuthProvider'
 import AppShell from './layout/AppShell'
+import Backlog from './pages/Backlog'
 import ComingSoon from './pages/ComingSoon'
 import Login from './pages/Login'
 import MyRequests from './pages/MyRequests'
@@ -17,7 +18,6 @@ import Traceability from './pages/Traceability'
 import UserStories from './pages/UserStories'
 
 const PLANNED = [
-  ['backlog', 'Backlog Management'],
   ['dashboard', 'Analytics Dashboard'],
 ]
 
@@ -37,6 +37,7 @@ function Screens() {
         <Route path="/user-stories/:id" element={<StoryGenerator />} />
         <Route path="/traceability" element={<Traceability />} />
         <Route path="/roadmap" element={<Roadmap />} />
+        <Route path="/backlog" element={<Backlog />} />
         {PLANNED.map(([path, title]) => (
           <Route key={path} path={`/${path}`} element={<ComingSoon title={title} />} />
         ))}

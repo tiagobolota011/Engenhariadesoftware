@@ -8,6 +8,7 @@
 | Claude Code (Anthropic) | Santiago Guerrero | User Stories e rastreabilidade (SCRUM-93): modelos, geração do rascunho com o Claude e formulário de reserva, aprovação pelo PO, ecrãs WF-07 e WF-08, testes. |
 | Claude Code (Anthropic) | Santiago Guerrero | Roadmap (SCRUM-89): releases, milestones, planeamento de pedidos, dependências com deteção de bloqueios e ciclos, timeline WF-09, dados de demonstração e testes. |
 | Claude Code (Anthropic) | Santiago Guerrero | Camada visual da interface: paleta e cores por estado do pedido, ícones no menu, selos "Claude" nas funções de IA, tabelas, painéis e timeline com cantos e sombras. A disposição dos ecrãs continua a dos wireframes (WF-01 a WF-09). |
+| Claude Code (Anthropic) | Simão | Backlog e sprints (SCRUM-91): equipas, sprints, itens do backlog e tarefas, regras de estado (Review antes de Done, revisor diferente) e passagem automática do pedido a In progress e Released, ecrã WF-06, dados de demonstração e testes. |
 
 ## IA dentro da aplicação
 
