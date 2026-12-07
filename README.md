@@ -320,6 +320,7 @@ Regras principais:
 - **Isolamento:** cada utilizador só vê os dados do seu workspace.
 - **Menções e notificações (Sprint 5):** escrever `@username` num comentário notifica esse membro do workspace, com ligação direta ao pedido; nomes desconhecidos, de outro workspace ou do próprio autor são ignorados. O autor de um pedido é notificado quando o Product Owner muda o estado ou regista uma decisão. Ninguém é notificado das suas próprias ações. Evidência em `docs/evidencia/sprint5`.
 - **"AI Suggestion" (Sprint 5, SCRUM-33):** com a variável `ANTHROPIC_API_KEY` definida no `.env`, o Claude (modelo em `ANTHROPIC_MODEL`, por omissão `claude-haiku-5-5`) propõe a ordem dos pedidos abertos a partir dos votos, do impacto, do esforço e da descrição, com uma frase a explicar cada posição. Ao aceitar, essa ordem fica fixada como prioridade manual e fica no histórico de cada pedido. A mesma sugestão é guardada 10 minutos para não repetir chamadas. Sem chave, ou se a IA falhar, a aplicação usa a regra do score como antes. Os testes nunca chamam a IA a sério.
+- **User Stories e rastreabilidade (Sprint 5, SCRUM-93, UC-07 e UC-11):** num pedido aprovado, planeado ou em curso, o Product Owner abre o "User Story Generator" (`/user-stories/{id}`, ou "User story →" no detalhe do pedido) e pede um rascunho ao Claude: uma frase "As a … I want to … so that …" e 3 a 5 critérios de aceitação, a partir da descrição, dos comentários e da decisão. O PO edita, guarda como rascunho ou aprova; só se aprova com pelo menos um critério, e cada gravação fica no histórico do pedido. Sem IA, aparece um formulário para escrever à mão. A User Story usa o número do pedido (REQ-042 → US-042). Os clientes não veem user stories. A vista "Traceability" mostra Pedido → User Story → Tarefas, com o último comentário do cliente; as tarefas aparecem quando o backlog (SCRUM-91) estiver ligado.
 
 ### API
 
@@ -340,6 +341,10 @@ Todas as rotas ficam em `/api/`. Tirando a de saúde, a do token CSRF e o login,
 | `PATCH /api/requests/{id}/assessment/` | O Product Owner define impacto, esforço e estado; leva a `version` que viu |
 | `GET /api/prioritization/`, `POST /api/prioritization/reorder/` | Tabela de priorização e ordem manual: coloca um pedido antes de outro (`before`), com motivo (Product Owner) |
 | `GET /api/prioritization/suggestion/`, `POST /api/prioritization/suggestion/accept/` | Sugestão calculada (Product Owner) |
+| `GET /api/stories/` | Pedidos que já podem ter User Story e o estado da sua (equipa) |
+| `GET` / `PUT /api/requests/{id}/story/` | Lê (equipa) ou guarda a User Story; `approve: true` aprova (Product Owner) |
+| `POST /api/requests/{id}/story/generate/` | Rascunho do Claude; não guarda nada (Product Owner) |
+| `GET /api/traceability/` | Cadeia Pedido → User Story → Tarefas com o contexto do cliente (equipa) |
 | `GET /api/roadmap/public/` | Roadmap público: só título e categoria |
 | `GET /api/members/` | Membros do workspace (para sugerir menções) |
 | `GET /api/notifications/` | As 50 notificações mais recentes e o número de não lidas; `unread=1` mostra só as não lidas |
@@ -350,7 +355,7 @@ A página de estado técnico está em http://localhost:5173/status.
 
 ## O que ainda não está implementado
 
-Os ecrãs Backlog, User Stories, Traceability, Roadmap e Dashboard aparecem no menu mas mostram "Em desenvolvimento" (tarefas do Sprint 5: SCRUM-89, SCRUM-91, SCRUM-93 e SCRUM-95). Também não existem ainda: notificações por email (as notificações são só na aplicação), o processamento em segundo plano no worker (outbox), a geração de user stories, as métricas, o registo de utilizadores pela interface. Os avisos `check --deploy` sobre HSTS e redirecionamento HTTPS dependem da implantação (SCRUM-62).
+Os ecrãs Backlog, Roadmap e Dashboard aparecem no menu mas mostram "Em desenvolvimento" (tarefas do Sprint 5: SCRUM-89, SCRUM-91 e SCRUM-95). Também não existem ainda: notificações por email (as notificações são só na aplicação), o processamento em segundo plano no worker (outbox), as métricas, o registo de utilizadores pela interface. Os avisos `check --deploy` sobre HSTS e redirecionamento HTTPS dependem da implantação (SCRUM-62).
 
 ## Ferramenta de IA
 
