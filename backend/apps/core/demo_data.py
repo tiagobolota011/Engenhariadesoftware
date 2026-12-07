@@ -13,6 +13,7 @@ from apps.prioritization.models import Assessment, Vote
 from apps.requests.models import Category, RequestVersion, Status
 from apps.requests.services import bump_version, create_request
 from apps.requirements.models import AcceptanceCriterion, UserStory
+from apps.roadmap.models import Milestone, PlannedFeature, Release
 
 # Clientes que só servem para votar; não têm password, não entram na aplicação.
 VOTERS = [
@@ -187,6 +188,15 @@ REQUESTS = [
 ]
 
 
+# Releases do roadmap: (nome, início e entrega em dias a partir de hoje, milestones, pedidos).
+# "Pay with MB WAY" fica de fora para o PM o planear durante a demo.
+RELEASES = [
+    ("v2.2", -75, -10, [("Code freeze", -20)], ["Export order history to PDF"]),
+    ("v2.3", -30, 25, [("Beta testing", 10)], ["Delivery time slots", "Two-factor login"]),
+    ("v2.4", 25, 90, [], []),
+]
+
+
 def _ago(days: int):
     return timezone.now() - timedelta(days=days)
 
@@ -257,4 +267,20 @@ def create_demo_requests(workspace) -> int:
         type(item).objects.filter(pk=item.pk).update(
             created_at=_ago(first_day), updated_at=_ago(spec["history"][-1][0])
         )
+    for name, start, end, milestones, titles in RELEASES:
+        today = timezone.localdate()
+        release = Release.objects.create(
+            workspace=workspace,
+            name=name,
+            start_date=today + timedelta(days=start),
+            release_date=today + timedelta(days=end),
+        )
+        for label, offset in milestones:
+            Milestone.objects.create(
+                release=release, name=label, date=today + timedelta(days=offset)
+            )
+        for title in titles:
+            PlannedFeature.objects.create(
+                release=release, request=workspace.requests.get(title=title)
+            )
     return len(REQUESTS)

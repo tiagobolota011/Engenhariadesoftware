@@ -29,3 +29,13 @@ class IsTeam(IsMember):
         return (
             super().has_permission(request, view) and request.user.membership.role != Role.CUSTOMER
         )
+
+
+class IsPlanner(IsMember):
+    """Quem planeia o roadmap: o Product Owner e o Project Manager."""
+
+    def has_permission(self, request, view) -> bool:
+        return super().has_permission(request, view) and request.user.membership.role in (
+            Role.PRODUCT_OWNER,
+            Role.PROJECT_MANAGER,
+        )

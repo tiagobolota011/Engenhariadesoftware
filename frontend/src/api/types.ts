@@ -149,3 +149,31 @@ export type TraceRow = {
   latest_customer_comment: { author_name: string; body: string } | null
   tasks: { id: number; title: string; status: string }[]
 }
+
+/** Roadmap (UC-04, WF-09). */
+export type RoadmapFeature = {
+  id: number
+  key: string
+  title: string
+  status: RequestStatus
+  status_label: string
+  depends_on: { id: number; key: string; title: string } | null
+  blocked: boolean
+}
+
+export type Release = {
+  id: number
+  name: string
+  start_date: string
+  release_date: string
+  milestones: { id: number; name: string; date: string }[]
+  features: RoadmapFeature[]
+  at_risk: boolean
+  risks: string[]
+}
+
+export type Roadmap = {
+  releases: Release[]
+  unplanned: { id: number; key: string; title: string; status_label: string }[]
+  can_edit: boolean
+}

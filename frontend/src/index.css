@@ -159,3 +159,29 @@ textarea.input { resize: vertical; }
 .mention { font-weight: 600; }
 .mention-hint { margin-top: 6px; font-size: 12px; color: var(--ink-soft); }
 .mention-hint .link-button { margin-left: 6px; }
+
+/* Roadmap (WF-09, SCRUM-89) */
+.risk { border: 2px solid var(--strong); background: var(--surface-alt); }
+.timeline { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.timeline-row { display: grid; grid-template-columns: 300px 1fr; border-top: 1px solid var(--line-soft); min-height: 36px; }
+.timeline-head { border-top: 0; background: var(--surface-alt); font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.timeline-release { background: var(--surface-alt); }
+.timeline-label { padding: 8px 12px; font-size: 13px; border-right: 1px solid var(--line-soft); }
+.timeline-label .strong { font-weight: 700; }
+.timeline-track { position: relative; }
+.timeline-months { display: flex; }
+.timeline-months span { flex: 1; padding: 8px; border-left: 1px solid var(--line-soft); text-transform: none; }
+.bar { position: absolute; top: 50%; height: 10px; margin-top: -5px; border-radius: 2px; font-size: 11px; line-height: 10px; white-space: nowrap; }
+.bar-release { background: var(--strong); }
+.bar-feature { background: var(--line); }
+.bar-blocked { height: 18px; margin-top: -9px; line-height: 16px; padding: 0 6px; border: 1px dashed var(--ink-faint); background: var(--surface); color: var(--ink-soft); }
+.diamond { position: absolute; top: 50%; width: 11px; height: 11px; margin: -6px 0 0 -6px; background: var(--ink); transform: rotate(45deg); }
+.diamond-small { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--ink-soft); }
+.bar-note { position: absolute; top: 50%; margin: -8px 0 0 10px; font-size: 11px; white-space: nowrap; }
+.feature-edit { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.feature-edit .select { min-height: 28px; padding: 2px 6px; font-size: 12px; }
+.legend { margin-top: 8px; font-size: 12px; }
+.bar-key { display: inline-block; width: 18px; height: 8px; background: var(--strong); vertical-align: middle; }
+.bar-key-blocked { border: 1px dashed var(--ink-faint); background: var(--surface); }
+.diamond-key { display: inline-block; width: 8px; height: 8px; background: var(--ink); transform: rotate(45deg); vertical-align: middle; }
+.roadmap-forms { margin-top: 20px; }
