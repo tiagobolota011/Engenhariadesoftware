@@ -5,6 +5,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from apps.collaboration.models import Membership, Role, Workspace
+from apps.core.demo_data import create_demo_requests
 from apps.requests.models import Category
 
 WORKSPACE = "FeatureHub Demo"
@@ -19,7 +20,7 @@ PERSONAS = [
 
 
 class Command(BaseCommand):
-    help = "Cria o workspace de demonstração e as contas das personas (sem pedidos)."
+    help = "Cria o workspace de demonstração, as contas das personas e pedidos de exemplo."
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -45,6 +46,9 @@ class Command(BaseCommand):
         )
 
     def seed_extra(self, workspace) -> None:
-        """Dados de referência: as categorias dos wireframes. Não cria pedidos."""
+        """Categorias dos wireframes e, num workspace vazio, os pedidos de exemplo."""
         for name in CATEGORIES:
             Category.objects.get_or_create(workspace=workspace, name=name)
+        created = create_demo_requests(workspace)
+        if created:
+            self.stdout.write(f"{created} pedidos de demonstração criados.")
