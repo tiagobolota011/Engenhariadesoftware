@@ -100,39 +100,91 @@ class ReorderView(APIView):
 
 
 class SuggestionView(APIView):
-    """Ordem sugerida, calculada pelo sistema, com a explicação de cada posição."""
+    """Ordem sugerida pelo Claude, com a explicação de cada posição.
+
+    Sem IA disponível, devolve a ordem por pontuação calculada pelo sistema.
+    """
 
     permission_classes = [IsProductOwner]
 
     def get(self, request: Request) -> Response:
         rows = services.by_score(open_rows(request))
-        return Response(
-            {
-                "basis": services.BASIS,
-                "items": [
-                    {
-                        "id": r["id"],
-                        "key": r["key"],
-                        "title": r["title"],
-                        "reason": services.explain(r),
-                    }
-                    for r in rows
-                ],
-            }
-        )
+        details = {
+            d["id"]: d
+            for d in requests_for(request.user)
+            .filter(id__in=[r["id"] for r in rows])
+            .values("id", "description", "importance")
+        }
+        suggestion = services.ai_suggestion(rows, details)
+        if suggestion:
+            by_id = {r["id"]: r for r in rows}
+            items = [
+                {
+                    "id": pk,
+                    "key": by_id[pk]["key"],
+                    "title": by_id[pk]["title"],
+                    "reason": suggestion["reasons"][pk],
+                }
+                for pk in suggestion["order"]
+            ]
+            return Response({"source": "ai", "basis": services.ai_basis(), "items": items})
+        items = [
+            {"id": r["id"], "key": r["key"], "title": r["title"], "reason": services.explain(r)}
+            for r in rows
+        ]
+        return Response({"source": "rules", "basis": services.BASIS, "items": items})
 
 
 class AcceptSuggestionView(APIView):
-    """O PO aceita a sugestão: as posições manuais (da categoria filtrada) são retiradas."""
+    """O PO aceita a sugestão.
+
+    Com `order` (sugestão da IA), essa ordem passa a ser a prioridade manual dos pedidos.
+    Sem `order` (sugestão por pontuação), as posições manuais da categoria são retiradas.
+    """
 
     permission_classes = [IsProductOwner]
 
     @transaction.atomic
     def post(self, request: Request) -> Response:
-        for r in open_rows(request):
-            if not r["manual"]:
-                continue
-            item = lock_request(request.user, r["id"])
-            Assessment.objects.filter(request=item).update(manual_rank=None, override_reason="")
-            bump_version(item, request.user, "Manual priority removed: suggestion accepted")
+        order = payload(request).get("order")
+        if order is None:
+            for r in open_rows(request):
+                if not r["manual"]:
+                    continue
+                item = lock_request(request.user, r["id"])
+                Assessment.objects.filter(request=item).update(manual_rank=None, override_reason="")
+                bump_version(item, request.user, "Manual priority removed: suggestion accepted")
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
+        visible = {r["id"] for r in open_rows(request)}
+        valid = (
+            isinstance(order, list)
+            and all(isinstance(pk, int) and not isinstance(pk, bool) for pk in order)
+            and len(order) == len(set(order))
+            and set(order) == visible
+        )
+        if not valid:
+            return Response(
+                {"order": ["The table changed. Ask for a new suggestion."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Os pedidos visíveis ocupam os mesmos lugares na ordem global, agora pela ordem da IA.
+        rows = services.ranked(open_rows(request, filtered=False))
+        final = [r["id"] for r in rows]
+        slots = [i for i, pk in enumerate(final) if pk in visible]
+        for slot, pk in zip(slots, order, strict=True):
+            final[slot] = pk
+
+        pinned = {r["id"] for r in rows if r["manual"]} | visible
+        for pk in order:
+            item = lock_request(request.user, pk)
+            Assessment.objects.get_or_create(request=item)
+            Assessment.objects.filter(request=item).update(
+                override_reason="AI suggestion accepted", updated_by=request.user
+            )
+            bump_version(item, request.user, "Priority set by the accepted AI suggestion")
+        for position, pk in enumerate(final):
+            if pk in pinned:
+                Assessment.objects.filter(request_id=pk).update(manual_rank=position)
         return Response(status=status.HTTP_204_NO_CONTENT)

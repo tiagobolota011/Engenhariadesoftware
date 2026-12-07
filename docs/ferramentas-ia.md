@@ -4,6 +4,11 @@
 | --- | --- | --- |
 | Claude Code (Anthropic) | João Estêvão | Gerar a estrutura da base executável (SCRUM-68): projeto Django e apps por módulo, endpoint de saúde, worker, frontend React, testes, pipeline de CI, docker-compose e este README. |
 | Claude Code (Anthropic) | João Estêvão | Apoiar a implementação do fluxo principal (SCRUM-85): API de sessão, pedidos, votos, discussão, avaliação e priorização; ecrãs React WF-01 a WF-05; testes automáticos. |
+| Claude Code (Anthropic) | Santiago Guerrero | Ligar a sugestão de prioridade ao Claude (SCRUM-33): cliente da API com alternativa pela regra do score, aceitação da ordem proposta, testes com a IA simulada. |
+
+## IA dentro da aplicação
+
+Além de apoiar a programação, a aplicação usa o Claude (API da Anthropic, modelo `claude-haiku-5-5`) na sugestão de prioridade do Product Owner. A chamada está em `backend/apps/core/ai.py`: pede uma resposta em JSON validada por um esquema e, se não houver chave ou a resposta não servir, devolve nada e a aplicação usa a regra do score. O texto dos pedidos vem de clientes, por isso o prompt diz ao modelo para o tratar como dados e não como instruções.
 
 ## Como foi usada
 

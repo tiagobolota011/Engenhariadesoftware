@@ -81,3 +81,7 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "loggers": {"featurehub": {"handlers": ["console"], "level": "INFO"}},
 }
+
+# IA (Claude). Sem chave, a aplicação usa as regras locais e continua a funcionar.
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")

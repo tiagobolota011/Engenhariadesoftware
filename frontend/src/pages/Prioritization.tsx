@@ -17,6 +17,7 @@ export default function Prioritization() {
   const [rows, setRows] = useState<PriorityRow[] | null>(null)
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null)
   const [showSuggestion, setShowSuggestion] = useState(true)
+  const [thinking, setThinking] = useState(false)
   const [moving, setMoving] = useState<{ row: PriorityRow; before: number | null; direction: 'up' | 'down' } | null>(null)
   const [reason, setReason] = useState('')
   const [notice, setNotice] = useState('')
@@ -24,12 +25,20 @@ export default function Prioritization() {
 
   const load = useCallback(async () => {
     try {
-      const [table, suggested] = await Promise.all([listPriorities(category), getSuggestion(category)])
-      setRows(table)
-      setSuggestion(suggested)
+      setRows(await listPriorities(category))
       setError('')
     } catch (caught) {
       setError(messageOf(caught, 'The prioritisation table could not be loaded. Reload the page.'))
+      return
+    }
+    // A sugestão da IA pode demorar uns segundos: a tabela aparece primeiro.
+    setThinking(true)
+    try {
+      setSuggestion(await getSuggestion(category))
+    } catch {
+      setSuggestion(null)
+    } finally {
+      setThinking(false)
     }
   }, [category])
 
@@ -67,7 +76,8 @@ export default function Prioritization() {
   async function accept() {
     setError('')
     try {
-      await acceptSuggestion(category)
+      const order = suggestion?.source === 'ai' ? suggestion.items.map((entry) => entry.id) : undefined
+      await acceptSuggestion(category, order)
       await load()
       setNotice('Suggested order applied.')
     } catch (caught) {
@@ -171,9 +181,19 @@ export default function Prioritization() {
             </p>
           </div>
 
-          {suggestion && showSuggestion && (
+          {thinking && !suggestion && showSuggestion && (
             <aside className="panel">
               <h2 className="panel-title">AI Suggestion</h2>
+              <p className="muted">Asking the AI for a suggested order…</p>
+            </aside>
+          )}
+
+          {suggestion && showSuggestion && (
+            <aside className="panel">
+              <h2 className="panel-title">
+                AI Suggestion{' '}
+                <span className="badge">{suggestion.source === 'ai' ? 'Claude' : 'Score rule'}</span>
+              </h2>
               <p className="muted">{suggestion.basis}</p>
               <ol className="suggestion">
                 {suggestion.items.map((entry, index) => (

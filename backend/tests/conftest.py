@@ -10,6 +10,15 @@ def fast_passwords(settings):
     settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 
+@pytest.fixture(autouse=True)
+def no_real_ai(settings):
+    """Os testes nunca chamam o Claude a sério: sem chave, e sem sugestões guardadas."""
+    from django.core.cache import cache
+
+    settings.ANTHROPIC_API_KEY = ""
+    cache.clear()
+
+
 @pytest.fixture
 def workspace(db):
     return Workspace.objects.create(name="Acme")

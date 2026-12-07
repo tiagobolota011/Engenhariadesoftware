@@ -319,7 +319,7 @@ Regras principais:
 - **Histórico:** cada alteração do Product Owner cria uma versão. Os clientes veem só as mudanças de estado e de decisão; o impacto, o esforço e os motivos de prioridade ficam para a equipa. Uma escrita feita sobre uma versão antiga é recusada (HTTP 412) em vez de apagar o trabalho de outra pessoa.
 - **Isolamento:** cada utilizador só vê os dados do seu workspace.
 - **Menções e notificações (Sprint 5):** escrever `@username` num comentário notifica esse membro do workspace, com ligação direta ao pedido; nomes desconhecidos, de outro workspace ou do próprio autor são ignorados. O autor de um pedido é notificado quando o Product Owner muda o estado ou regista uma decisão. Ninguém é notificado das suas próprias ações. Evidência em `docs/evidencia/sprint5`.
-- **"AI Suggestion":** é uma ordem calculada pela própria aplicação com a regra do score, com a explicação de cada posição. Não liga a nenhum serviço externo de IA.
+- **"AI Suggestion" (Sprint 5, SCRUM-33):** com a variável `ANTHROPIC_API_KEY` definida no `.env`, o Claude (modelo em `ANTHROPIC_MODEL`, por omissão `claude-haiku-5-5`) propõe a ordem dos pedidos abertos a partir dos votos, do impacto, do esforço e da descrição, com uma frase a explicar cada posição. Ao aceitar, essa ordem fica fixada como prioridade manual e fica no histórico de cada pedido. A mesma sugestão é guardada 10 minutos para não repetir chamadas. Sem chave, ou se a IA falhar, a aplicação usa a regra do score como antes. Os testes nunca chamam a IA a sério.
 
 ### API
 
@@ -350,7 +350,7 @@ A página de estado técnico está em http://localhost:5173/status.
 
 ## O que ainda não está implementado
 
-Os ecrãs Backlog, User Stories, Traceability, Roadmap e Dashboard aparecem no menu mas mostram "Em desenvolvimento" (tarefas do Sprint 5: SCRUM-89, SCRUM-91, SCRUM-93 e SCRUM-95). Também não existem ainda: notificações por email (as notificações são só na aplicação), o processamento em segundo plano no worker (outbox), a geração de user stories, as métricas, o registo de utilizadores pela interface e a ligação a um fornecedor de IA. Os avisos `check --deploy` sobre HSTS e redirecionamento HTTPS dependem da implantação (SCRUM-62).
+Os ecrãs Backlog, User Stories, Traceability, Roadmap e Dashboard aparecem no menu mas mostram "Em desenvolvimento" (tarefas do Sprint 5: SCRUM-89, SCRUM-91, SCRUM-93 e SCRUM-95). Também não existem ainda: notificações por email (as notificações são só na aplicação), o processamento em segundo plano no worker (outbox), a geração de user stories, as métricas, o registo de utilizadores pela interface. Os avisos `check --deploy` sobre HSTS e redirecionamento HTTPS dependem da implantação (SCRUM-62).
 
 ## Ferramenta de IA
 
