@@ -9,8 +9,12 @@ export const listPriorities = (category = '') =>
 export const getSuggestion = (category = '') =>
   api<Suggestion>(`/api/prioritization/suggestion/${query(category)}`)
 
-export const acceptSuggestion = (category = '') =>
-  api<void>(`/api/prioritization/suggestion/accept/${query(category)}`, { method: 'POST' })
+/** Com `order` (sugestão da IA), essa ordem fica fixada; sem ela, retiram-se as posições manuais. */
+export const acceptSuggestion = (category = '', order?: number[]) =>
+  api<void>(`/api/prioritization/suggestion/accept/${query(category)}`, {
+    method: 'POST',
+    body: order ? { order } : undefined,
+  })
 
 /** Coloca o pedido imediatamente antes de `before`; `null` = no fim da tabela. */
 export const reorder = (request: number, before: number | null, reason: string) =>

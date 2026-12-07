@@ -287,6 +287,7 @@ describe('Prioritization', () => {
     { id: 3, key: 'REQ-003', title: 'Edit order after checkout', category: 'Ordering', votes: 7, impact: null, effort: null, score: null, manual: false, manual_rank: null, override_reason: '' },
   ]
   const suggestion = {
+    source: 'rules',
     basis: 'Calculated by FeatureHub from votes, impact and effort (score = votes × impact ÷ effort). No external AI service is used.',
     items: [{ id: 1, key: 'REQ-001', title: 'Schedule an order in advance', reason: 'Score 8.1: 13 votes × impact 5 ÷ effort 8 pts.' }],
   }
@@ -342,6 +343,32 @@ describe('Prioritization', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Accept' }))
     await screen.findByText('Suggested order applied.')
     expect(api.count('POST /api/prioritization/suggestion/accept/')).toBe(1)
+    expect(api.calls.find((c) => c.key === 'POST /api/prioritization/suggestion/accept/')?.body).toBeUndefined()
+  })
+
+  it('shows the AI suggestion and accepts its order', async () => {
+    const aiSuggestion = {
+      source: 'ai',
+      basis: 'Suggested by Claude (claude-haiku-5-5) from votes, impact, effort and each request\'s description.',
+      items: [
+        { id: 3, key: 'REQ-003', title: 'Edit order after checkout', reason: 'Many votes; estimate still missing.' },
+        { id: 1, key: 'REQ-001', title: 'Schedule an order in advance', reason: 'Highest impact.' },
+        { id: 2, key: 'REQ-002', title: 'Recurring weekly orders', reason: 'Few votes.' },
+      ],
+    }
+    const api = mockApi({
+      ...routes,
+      'GET /api/prioritization/suggestion/': { body: aiSuggestion },
+      'POST /api/prioritization/suggestion/accept/': { status: 204 },
+    })
+    renderAt('/prioritization', rui)
+    expect(await screen.findByText('Claude')).toBeInTheDocument()
+    expect(screen.getByText('Many votes; estimate still missing.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Accept' }))
+    await screen.findByText('Suggested order applied.')
+    expect(api.calls.find((c) => c.key === 'POST /api/prioritization/suggestion/accept/')?.body).toEqual({
+      order: [3, 1, 2],
+    })
   })
 
   it('refuses other roles', async () => {

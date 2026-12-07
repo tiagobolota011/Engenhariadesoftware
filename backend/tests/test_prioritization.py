@@ -222,6 +222,7 @@ def test_suggestion_explains_and_accept_clears_overrides(ranked):
     api, a, b, c = ranked
     move(api, c, a, reason="CEO asked")
     suggestion = api.get("/api/prioritization/suggestion/").json()
+    assert suggestion["source"] == "rules"
     assert "No external AI service" in suggestion["basis"]
     assert [(i["title"], i["reason"]) for i in suggestion["items"]] == [
         ("A", "Score 3.0: 3 votes × impact 2 ÷ effort 2 pts."),
@@ -257,3 +258,117 @@ def test_reorder_rejects_request_from_other_workspace(login, outsider, make_requ
         format="json",
     )
     assert response.status_code == 404
+
+
+# --- Sugestão com IA (o Claude é simulado; os testes nunca fazem chamadas reais) ---
+
+
+@pytest.fixture
+def fake_ai(settings, monkeypatch):
+    """Liga a IA com uma resposta controlada pelo teste e regista os prompts enviados."""
+    from apps.core import ai
+
+    settings.ANTHROPIC_API_KEY = "test-key"
+    calls = []
+
+    def answer(items):
+        def ask_json(system, prompt, schema):
+            calls.append(prompt)
+            return {"items": items}
+
+        monkeypatch.setattr(ai, "ask_json", ask_json)
+
+    answer.calls = calls
+    return answer
+
+
+def test_ai_suggestion_orders_and_explains(ranked, fake_ai):
+    api, a, b, c = ranked
+    fake_ai(
+        [
+            {"id": c.id, "reason": "Two votes and an urgent contract."},
+            {"id": a.id, "reason": "Most votes."},
+            {"id": b.id, "reason": "One vote, medium effort."},
+        ]
+    )
+    suggestion = api.get("/api/prioritization/suggestion/").json()
+    assert suggestion["source"] == "ai"
+    assert "Claude" in suggestion["basis"]
+    assert [(i["title"], i["reason"]) for i in suggestion["items"]] == [
+        ("C", "Two votes and an urgent contract."),
+        ("A", "Most votes."),
+        ("B", "One vote, medium effort."),
+    ]
+    # A IA recebe os dados de cada pedido, incluindo a descrição.
+    assert '"votes": 3' in fake_ai.calls[0] and '"description"' in fake_ai.calls[0]
+    # Com os mesmos dados, a sugestão vem da cache e não há nova chamada.
+    api.get("/api/prioritization/suggestion/")
+    assert len(fake_ai.calls) == 1
+
+
+def test_incomplete_ai_answer_falls_back_to_score(ranked, fake_ai):
+    api, a, b, c = ranked
+    fake_ai([{"id": a.id, "reason": "Most votes."}])  # faltam B e C
+    suggestion = api.get("/api/prioritization/suggestion/").json()
+    assert suggestion["source"] == "rules"
+    assert [i["title"] for i in suggestion["items"]] == ["A", "B", "C"]
+
+
+def test_accepting_ai_order_pins_it_and_records_history(ranked):
+    api, a, b, c = ranked
+    order = [c.id, b.id, a.id]
+    response = api.post("/api/prioritization/suggestion/accept/", {"order": order}, format="json")
+    assert response.status_code == 204
+    table = rows(api)
+    assert [(r["title"], r["manual"]) for r in table] == [("C", True), ("B", True), ("A", True)]
+    assert table[0]["override_reason"] == "AI suggestion accepted"
+    history = api.get(f"/api/requests/{c.id}/").json()["versions"][0]["summary"]
+    assert history == "Priority set by the accepted AI suggestion"
+
+
+def test_accepting_ai_order_inside_a_category_keeps_other_slots(ranked, workspace, make_request):
+    from apps.requests.models import Category
+
+    api, a, b, c = ranked
+    other = Category.objects.create(workspace=workspace, name="Interface")
+    d = make_request(title="D", category=other)
+    e = make_request(title="E", category=other)
+    response = api.post(
+        f"/api/prioritization/suggestion/accept/?category={other.id}",
+        {"order": [e.id, d.id]},
+        format="json",
+    )
+    assert response.status_code == 204
+    assert [r["title"] for r in rows(api)] == ["A", "B", "C", "E", "D"]
+
+
+def test_accept_rejects_an_order_that_no_longer_matches(ranked):
+    api, a, b, c = ranked
+    for bad in (
+        [a.id, b.id],
+        [a.id, b.id, c.id, c.id],
+        [a.id, b.id, 999],
+        "abc",
+        [True, b.id, c.id],
+    ):
+        response = api.post("/api/prioritization/suggestion/accept/", {"order": bad}, format="json")
+        assert response.status_code == 400
+    assert not any(r["manual"] for r in rows(api))
+
+
+def test_ai_errors_return_none(settings, monkeypatch):
+    import anthropic
+
+    from apps.core import ai
+
+    settings.ANTHROPIC_API_KEY = "test-key"
+
+    class Broken:
+        def __init__(self, **kwargs):
+            self.messages = self
+
+        def create(self, **kwargs):
+            raise anthropic.APIConnectionError(request=None)
+
+    monkeypatch.setattr(anthropic, "Anthropic", Broken)
+    assert ai.ask_json("system", "prompt", {"type": "object"}) is None

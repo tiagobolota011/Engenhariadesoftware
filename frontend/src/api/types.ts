@@ -74,6 +74,8 @@ export type PriorityRow = {
 }
 
 export type Suggestion = {
+  /** 'ai' = ordem proposta pelo Claude; 'rules' = ordem por pontuação (sem IA). */
+  source: 'ai' | 'rules'
   basis: string
   items: { id: number; key: string; title: string; reason: string }[]
 }
