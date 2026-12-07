@@ -7,6 +7,7 @@
 | Claude Code (Anthropic) | Santiago Guerrero | Ligar a sugestão de prioridade ao Claude (SCRUM-33): cliente da API com alternativa pela regra do score, aceitação da ordem proposta, testes com a IA simulada. |
 | Claude Code (Anthropic) | Santiago Guerrero | User Stories e rastreabilidade (SCRUM-93): modelos, geração do rascunho com o Claude e formulário de reserva, aprovação pelo PO, ecrãs WF-07 e WF-08, testes. |
 | Claude Code (Anthropic) | Santiago Guerrero | Roadmap (SCRUM-89): releases, milestones, planeamento de pedidos, dependências com deteção de bloqueios e ciclos, timeline WF-09, dados de demonstração e testes. |
+| Claude Code (Anthropic) | Simão | Backlog e sprints (SCRUM-91): equipas, sprints, itens do backlog e tarefas, regras de estado (Review antes de Done, revisor diferente) e passagem automática do pedido a In progress e Released, ecrã WF-06, dados de demonstração e testes. |
 
 ## IA dentro da aplicação
 

@@ -177,3 +177,42 @@ export type Roadmap = {
   unplanned: { id: number; key: string; title: string; status_label: string }[]
   can_edit: boolean
 }
+
+/** Backlog (UC-05, UC-11, WF-06). */
+export type TaskStatus = 'todo' | 'in_progress' | 'review' | 'done'
+
+export type BacklogTask = {
+  id: number
+  title: string
+  status: TaskStatus
+  status_label: string
+  assignee: string | null
+  assignee_id: number | null
+  reviewer: string | null
+  reviewer_id: number | null
+}
+
+export type BacklogItem = {
+  id: number
+  key: string
+  title: string
+  status: RequestStatus
+  status_label: string
+  votes: number
+  sprint_id: number | null
+  team_id: number | null
+  team: string | null
+  position: number
+  tasks: BacklogTask[]
+}
+
+export type BacklogSprint = { id: number; name: string; start_date: string; end_date: string; items: BacklogItem[] }
+
+export type Backlog = {
+  backlog: BacklogItem[]
+  sprints: BacklogSprint[]
+  teams: { id: number; name: string; members: string[] }[]
+  people: { id: number; name: string; role: Role; role_label: string }[]
+  my_tasks: (BacklogTask & { request: { id: number; key: string; title: string; description: string } })[]
+  can_plan: boolean
+}

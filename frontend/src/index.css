@@ -185,3 +185,11 @@ textarea.input { resize: vertical; }
 .bar-key-blocked { border: 1px dashed var(--ink-faint); background: var(--surface); }
 .diamond-key { display: inline-block; width: 8px; height: 8px; background: var(--ink); transform: rotate(45deg); vertical-align: middle; }
 .roadmap-forms { margin-top: 20px; }
+
+/* Backlog (SCRUM-91, WF-06) */
+.backlog-item { margin-top: 10px; }
+.backlog-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.task-list { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line-soft); }
+.task { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line-soft); font-size: 13px; flex-wrap: wrap; }
+.task-form { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.backlog-forms { margin-top: 24px; }
