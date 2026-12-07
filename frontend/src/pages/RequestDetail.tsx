@@ -165,7 +165,7 @@ export default function RequestDetail() {
           </p>
           <div className="title-line">
             <h1 className="page-title">{item.title}</h1>
-            <Badge>{item.status_label}</Badge>
+            <Badge status={item.status}>{item.status_label}</Badge>
           </div>
           <p className="request-meta">
             {item.category.name} ·{' '}

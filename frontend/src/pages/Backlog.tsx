@@ -154,7 +154,7 @@ export default function Backlog() {
               {plural(item.votes, 'vote')} · {item.team ?? 'No team'} · {plural(item.tasks.length, 'task')}
             </div>
           </div>
-          <Badge>{item.status_label}</Badge>
+          <Badge status={item.status}>{item.status_label}</Badge>
           {canPlan && open && (
             <>
               <select

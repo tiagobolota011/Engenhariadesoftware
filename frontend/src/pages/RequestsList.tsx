@@ -157,7 +157,7 @@ export default function RequestsList() {
                     {[item.category.name, item.tags.map((tag) => `#${tag}`).join(' '), formatDate(item.created_at)].filter(Boolean).join(' · ')}
                   </div>
                 </div>
-                <Badge>{item.status_label}</Badge>
+                <Badge status={item.status}>{item.status_label}</Badge>
               </li>
             ))}
           </ul>
