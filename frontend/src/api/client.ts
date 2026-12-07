@@ -28,7 +28,7 @@ function csrfToken(): string | undefined {
     ?.split('=')[1]
 }
 
-type Options = { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown }
+type Options = { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown }
 
 export async function api<T>(path: string, { method = 'GET', body }: Options = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }

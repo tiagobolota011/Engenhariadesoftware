@@ -10,12 +10,13 @@ import Prioritization from './pages/Prioritization'
 import RequestDetail from './pages/RequestDetail'
 import RequestsList from './pages/RequestsList'
 import Status from './pages/Status'
+import StoryGenerator from './pages/StoryGenerator'
 import SubmitRequest from './pages/SubmitRequest'
+import Traceability from './pages/Traceability'
+import UserStories from './pages/UserStories'
 
 const PLANNED = [
   ['backlog', 'Backlog Management'],
-  ['user-stories', 'User Story Generator'],
-  ['traceability', 'Traceability'],
   ['roadmap', 'Roadmap'],
   ['dashboard', 'Analytics Dashboard'],
 ]
@@ -32,6 +33,9 @@ function Screens() {
         <Route path="/my-requests" element={<MyRequests />} />
         <Route path="/prioritization" element={<Prioritization />} />
         <Route path="/notifications" element={<Notifications />} />
+        <Route path="/user-stories" element={<UserStories />} />
+        <Route path="/user-stories/:id" element={<StoryGenerator />} />
+        <Route path="/traceability" element={<Traceability />} />
         {PLANNED.map(([path, title]) => (
           <Route key={path} path={`/${path}`} element={<ComingSoon title={title} />} />
         ))}

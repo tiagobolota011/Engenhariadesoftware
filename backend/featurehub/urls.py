@@ -12,4 +12,5 @@ urlpatterns = [
     path("api/", include("apps.requests.urls")),
     path("api/", include("apps.prioritization.urls")),
     path("api/", include("apps.collaboration.urls")),
+    path("api/", include("apps.requirements.urls")),
 ]

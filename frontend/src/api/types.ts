@@ -101,3 +101,51 @@ export type AppNotification = {
 export type NotificationList = { unread: number; results: AppNotification[] }
 
 export type Member = { username: string; name: string; role_label: string }
+
+/** User Story de um pedido (UC-07). */
+export type Story = {
+  id: number
+  key: string
+  text: string
+  status: 'draft' | 'approved'
+  status_label: string
+  generated_by_ai: boolean
+  criteria: string[]
+  approved_by: string | null
+  approved_at: string | null
+  updated_at: string
+}
+
+export type StoryRequest = {
+  id: number
+  key: string
+  title: string
+  status: RequestStatus
+  status_label: string
+  votes: number
+}
+
+export type StoryListRow = { request: StoryRequest; story: Story | null }
+
+export type StoryPage = {
+  request: StoryRequest & {
+    description: string
+    category: string
+    tags: string[]
+    impact: number | null
+    effort: number | null
+    decision: string
+  }
+  story: Story | null
+  can_edit: boolean
+}
+
+export type StoryDraft = { available: boolean; text: string; criteria: string[]; generated_by_ai: boolean }
+
+/** Linha da vista de rastreabilidade: Pedido → User Story → Tarefas (WF-08). */
+export type TraceRow = {
+  request: StoryRequest
+  story: Story
+  latest_customer_comment: { author_name: string; body: string } | null
+  tasks: { id: number; title: string; status: string }[]
+}
