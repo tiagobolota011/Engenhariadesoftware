@@ -323,6 +323,7 @@ Regras principais:
 - **"AI Suggestion" (Sprint 5, SCRUM-33):** com a variável `ANTHROPIC_API_KEY` definida no `.env`, o Claude (modelo em `ANTHROPIC_MODEL`, por omissão `claude-haiku-5-5`) propõe a ordem dos pedidos abertos a partir dos votos, do impacto, do esforço e da descrição, com uma frase a explicar cada posição. Ao aceitar, essa ordem fica fixada como prioridade manual e fica no histórico de cada pedido. A mesma sugestão é guardada 10 minutos para não repetir chamadas. Sem chave, ou se a IA falhar, a aplicação usa a regra do score como antes. Os testes nunca chamam a IA a sério.
 - **User Stories e rastreabilidade (Sprint 5, SCRUM-93, UC-07 e UC-11):** num pedido aprovado, planeado ou em curso, o Product Owner abre o "User Story Generator" (`/user-stories/{id}`, ou "User story →" no detalhe do pedido) e pede um rascunho ao Claude: uma frase "As a … I want to … so that …" e 3 a 5 critérios de aceitação, a partir da descrição, dos comentários e da decisão. O PO edita, guarda como rascunho ou aprova; só se aprova com pelo menos um critério, e cada gravação fica no histórico do pedido. Sem IA, aparece um formulário para escrever à mão. A User Story usa o número do pedido (REQ-042 → US-042). Os clientes não veem user stories. A vista "Traceability" mostra Pedido → User Story → Tarefas, com o último comentário do cliente; as tarefas aparecem quando o backlog (SCRUM-91) estiver ligado.
 - **Roadmap (Sprint 5, SCRUM-89, UC-04, WF-09):** o Product Owner e o Project Manager criam releases (nome, início e data de entrega, que não pode estar no passado), acrescentam milestones e põem pedidos aprovados numa release; um pedido aprovado passa a "Planned" e o autor é notificado. Cada pedido está no máximo numa release. Uma funcionalidade pode depender de outra; fica "Blocked" se a dependência não estiver entregue antes da data da release, e a release aparece "at risk" com o motivo (também quando a data passou com funcionalidades abertas). Não se aceitam ciclos de dependências. A timeline é CSS simples. A equipa vê o roadmap; os clientes continuam a usar o roadmap público.
+- **Backlog e sprints (Sprint 5, SCRUM-91, UC-05, UC-11, WF-06):** o ecrã `/backlog` mostra os pedidos aprovados, planeados ou em curso. O Product Owner e o Project Manager criam sprints e equipas, movem pedidos do backlog para um sprint, escolhem a equipa e acrescentam tarefas atribuídas a programadores, com um revisor. Cada programador vê "My tasks" com o contexto do pedido. Quando a primeira tarefa passa a "In progress", o pedido passa a "In progress" (um pedido aprovado passa primeiro por "Planned"); quando todas as tarefas estão "Done", o pedido passa a "Released". Cada mudança fica no histórico e o autor é notificado. Uma tarefa só fica "Done" a partir de "Review" e com um revisor diferente do responsável. As tarefas de um pedido já entregue ficam só de leitura.
 
 ### API
 
@@ -350,6 +351,11 @@ Todas as rotas ficam em `/api/`. Tirando a de saúde, a do token CSRF e o login,
 | `GET` / `POST /api/roadmap/` | Timeline com releases, milestones, funcionalidades e riscos (equipa) · cria uma release (PO e PM) |
 | `POST /api/roadmap/releases/{id}/milestones/`, `POST /api/roadmap/releases/{id}/features/` | Acrescenta um milestone · põe um pedido aprovado na release (PO e PM) |
 | `PATCH` / `DELETE /api/roadmap/features/{request_id}/` | Muda a dependência (`depends_on`) · tira o pedido da release (PO e PM) |
+| `GET /api/backlog/` | Backlog, sprints com os seus pedidos e tarefas, equipas e "My tasks" (equipa) |
+| `POST /api/backlog/sprints/`, `POST /api/backlog/teams/` | Cria um sprint (nome, início, fim) · cria uma equipa (PO e PM) |
+| `PATCH /api/backlog/items/{request_id}/` | Move o pedido para um sprint (`sprint`, `null` volta ao backlog), muda a equipa (`team`) ou a ordem (`position`) (PO e PM) |
+| `POST /api/backlog/items/{request_id}/tasks/` | Acrescenta uma tarefa (`title`, `assignee` programador, `reviewer`) (PO e PM) |
+| `PATCH /api/backlog/tasks/{id}/` | Muda o estado da tarefa (responsável, revisor, PO ou PM) ou reatribui (PO e PM) |
 | `GET /api/roadmap/public/` | Roadmap público: só título e categoria |
 | `GET /api/members/` | Membros do workspace (para sugerir menções) |
 | `GET /api/notifications/` | As 50 notificações mais recentes e o número de não lidas; `unread=1` mostra só as não lidas |
@@ -360,7 +366,7 @@ A página de estado técnico está em http://localhost:5173/status.
 
 ## O que ainda não está implementado
 
-Os ecrãs Backlog e Dashboard aparecem no menu mas mostram "Em desenvolvimento" (tarefas do Sprint 5: SCRUM-91 e SCRUM-95). Também não existem ainda: notificações por email (as notificações são só na aplicação), o processamento em segundo plano no worker (outbox), as métricas, o registo de utilizadores pela interface. Os avisos `check --deploy` sobre HSTS e redirecionamento HTTPS dependem da implantação (SCRUM-62).
+O ecrã Dashboard aparece no menu mas mostra "Em desenvolvimento" (tarefa do Sprint 5: SCRUM-95). Também não existem ainda: notificações por email (as notificações são só na aplicação), o processamento em segundo plano no worker (outbox), as métricas, o registo de utilizadores pela interface. Os avisos `check --deploy` sobre HSTS e redirecionamento HTTPS dependem da implantação (SCRUM-62).
 
 ## Ferramenta de IA
 

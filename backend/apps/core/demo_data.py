@@ -8,6 +8,7 @@ from datetime import timedelta
 from django.contrib.auth.models import User
 from django.utils import timezone
 
+from apps.backlog.models import BacklogItem, Sprint, Task, Team
 from apps.collaboration.models import Comment, Membership, Role
 from apps.prioritization.models import Assessment, Vote
 from apps.requests.models import Category, RequestVersion, Status
@@ -196,6 +197,59 @@ RELEASES = [
     ("v2.4", 25, 90, [], []),
 ]
 
+# Backlog (SCRUM-91): sprint em curso da Team Alpha e tarefas (título, estado, responsável).
+# "Two-factor login" fica com tarefas por iniciar: a Catarina inicia uma na demo e o
+# pedido passa a In progress.
+SPRINTS = [("Sprint 11", -24, -11), ("Sprint 12", -10, 4)]
+TASKS = {
+    "Export order history to PDF": (
+        "Sprint 11",
+        [("PDF layout", "done", "catarina"), ("Month filter", "done", "catarina")],
+    ),
+    "Delivery time slots": (
+        "Sprint 12",
+        [
+            ("Slot picker in checkout", "in_progress", "catarina"),
+            ("Slot capacity rules", "todo", None),
+        ],
+    ),
+    "Two-factor login": (
+        "Sprint 12",
+        [("SMS code sending", "todo", "catarina"), ("Login code screen", "todo", "catarina")],
+    ),
+}
+
+
+def _backlog(workspace, users) -> None:
+    team = Team.objects.create(workspace=workspace, name="Team Alpha")
+    team.members.add(users["catarina"])
+    today = timezone.localdate()
+    sprints = {
+        name: Sprint.objects.create(
+            workspace=workspace,
+            name=name,
+            start_date=today + timedelta(days=start),
+            end_date=today + timedelta(days=end),
+        )
+        for name, start, end in SPRINTS
+    }
+    for position, (title, (sprint, tasks)) in enumerate(TASKS.items()):
+        item = BacklogItem.objects.create(
+            request=workspace.requests.get(title=title),
+            sprint=sprints[sprint],
+            team=team,
+            position=position,
+        )
+        for task_title, status, assignee in tasks:
+            Task.objects.create(
+                item=item,
+                title=task_title,
+                status=status,
+                assignee=users.get(assignee),
+                # O revisor é sempre outra pessoa: aqui o PO.
+                reviewer=users["rui"],
+            )
+
 
 def _ago(days: int):
     return timezone.now() - timedelta(days=days)
@@ -283,4 +337,5 @@ def create_demo_requests(workspace) -> int:
             PlannedFeature.objects.create(
                 release=release, request=workspace.requests.get(title=title)
             )
+    _backlog(workspace, users)
     return len(REQUESTS)

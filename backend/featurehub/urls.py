@@ -14,4 +14,5 @@ urlpatterns = [
     path("api/", include("apps.collaboration.urls")),
     path("api/", include("apps.requirements.urls")),
     path("api/", include("apps.roadmap.urls")),
+    path("api/", include("apps.backlog.urls")),
 ]
