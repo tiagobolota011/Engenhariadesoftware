@@ -340,6 +340,12 @@ class TaskView(APIView):
                 errors["status"] = ["Choose To do, In progress, Review or Done."]
             elif new_status == TaskStatus.DONE and (problem := services.can_finish(task)):
                 errors["status"] = [problem]
+            elif new_status == TaskStatus.DONE and not planner and user.pk != task.reviewer_id:
+                # Quem aprova é o revisor; o responsável não fecha a própria tarefa.
+                errors["status"] = [
+                    "Only the reviewer, the Product Owner or the Project Manager "
+                    "can mark a task done."
+                ]
             else:
                 task.status = new_status
         if errors:

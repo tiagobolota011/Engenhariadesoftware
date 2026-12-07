@@ -197,6 +197,20 @@ def test_done_only_from_review_with_another_reviewer(login, po, developer, task)
     assert login(po).patch(url, {"status": "done"}, format="json").status_code == 200
 
 
+def test_assignee_cannot_mark_own_task_done(login, make_user, developer, task):
+    from apps.collaboration.models import Role
+
+    reviewer = make_user("joao", Role.DEVELOPER)
+    created = task(status="review", request_status="in_progress", reviewer=reviewer)
+    url = f"/api/backlog/tasks/{created.id}/"
+    own = login(developer).patch(url, {"status": "done"}, format="json")
+    assert own.status_code == 400
+    assert own.json()["status"] == [
+        "Only the reviewer, the Product Owner or the Project Manager can mark a task done."
+    ]
+    assert login(reviewer).patch(url, {"status": "done"}, format="json").status_code == 200
+
+
 def test_all_tasks_done_releases_the_request(login, po, developer, task):
     created = task(status="review", request_status="in_progress")
     other = Task.objects.create(
