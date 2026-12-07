@@ -1,20 +1,43 @@
-/* Medidas e tons tirados dos wireframes do Figma (WF-01 a WF-11, baixa fidelidade). */
+/* Paleta da aplicação: a estrutura segue os wireframes (WF-01 a WF-11); as cores são a camada visual final. */
 :root {
   --font: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --ink: #1f1f1f;
-  --ink-soft: #4d4d4d;
-  --ink-faint: #767676;
-  --line: #c9c9c9;
-  --line-soft: #e2e2e2;
+  --ink: #0f172a;
+  --ink-soft: #475569;
+  --ink-faint: #94a3b8;
+  --line: #e2e8f0;
+  --line-soft: #f1f5f9;
   --surface: #ffffff;
-  --surface-alt: #f3f3f3;
-  --surface-active: #dcdcdc;
-  --strong: #4a4a4a;
-  --success: #24f000;
+  --surface-alt: #f8fafc;
+  --surface-active: #eef2ff;
+  --page: #f5f6fa;
+  /* Cor de destaque (botões principais, item ativo, foco) */
+  --strong: #4f46e5;
+  --strong-hover: #4338ca;
+  --accent-soft: #eef2ff;
+  --success: #15803d;
+  --success-soft: #dcfce7;
   --danger: #b42318;
   --danger-soft: #fdecea;
-  --radius: 4px;
-  --sidebar: 220px;
-  --topbar: 65px;
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow: 0 1px 3px rgb(15 23 42 / 0.08), 0 4px 12px rgb(15 23 42 / 0.04);
+  --sidebar: 228px;
+  --topbar: 64px;
   --gutter: 32px;
+
+  /* Uma cor por estado do pedido, igual em toda a aplicação (fundo, texto). */
+  --st-submitted: #f1f5f9;
+  --st-submitted-ink: #475569;
+  --st-under_review: #fef3c7;
+  --st-under_review-ink: #92400e;
+  --st-approved: #dbeafe;
+  --st-approved-ink: #1d4ed8;
+  --st-rejected: #fee2e2;
+  --st-rejected-ink: #b91c1c;
+  --st-planned: #ede9fe;
+  --st-planned-ink: #6d28d9;
+  --st-in_progress: #cffafe;
+  --st-in_progress-ink: #0e7490;
+  --st-released: #dcfce7;
+  --st-released-ink: #15803d;
 }

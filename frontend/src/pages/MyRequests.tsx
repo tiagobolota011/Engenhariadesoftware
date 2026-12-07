@@ -77,7 +77,7 @@ export default function MyRequests() {
                     </td>
                     <td>{item.my_role === 'created' ? 'Created' : 'Voted'}</td>
                     <td>
-                      <Badge>{item.status_label}</Badge>
+                      <Badge status={item.status}>{item.status_label}</Badge>
                     </td>
                     <td>{item.votes}</td>
                     <td>{formatDate(item.updated_at)}</td>

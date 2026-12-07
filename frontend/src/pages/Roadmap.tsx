@@ -159,7 +159,7 @@ export default function Roadmap() {
                     <Link to={`/requests/${feature.id}`} className={feature.blocked ? 'strong' : undefined}>
                       {feature.title}
                     </Link>{' '}
-                    <span className="muted">· {feature.status_label}</span> {feature.blocked && <Badge variant="filled">Blocked</Badge>}
+                    <Badge status={feature.status}>{feature.status_label}</Badge> {feature.blocked && <Badge variant="filled">Blocked</Badge>}
                     {canEdit ? (
                       <div className="feature-edit">
                         <select
@@ -196,7 +196,7 @@ export default function Roadmap() {
                   </div>
                   <div className="timeline-track">
                     <span
-                      className={feature.blocked ? 'bar bar-blocked' : 'bar bar-feature'}
+                      className={feature.blocked ? 'bar bar-blocked' : `bar bar-feature bar-${feature.status}`}
                       style={{ left: `${at(release.start_date)}%`, width: `${width(release.start_date, release.release_date)}%` }}
                     >
                       {feature.blocked && feature.depends_on && `depends on ${feature.depends_on.title}`}

@@ -40,7 +40,7 @@ export default function Traceability() {
                   {request.key} · {request.title}
                 </Link>
                 <div className="request-meta">
-                  <Badge>{request.status_label}</Badge> {request.votes} votes
+                  <Badge status={request.status}>{request.status_label}</Badge> {request.votes} votes
                 </div>
               </div>
             </div>

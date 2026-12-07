@@ -50,7 +50,9 @@ export default function UserStories() {
                     {request.key} · {request.title}
                   </Link>
                 </td>
-                <td>{request.status_label}</td>
+                <td>
+                  <Badge status={request.status}>{request.status_label}</Badge>
+                </td>
                 <td>{request.votes}</td>
                 <td>
                   {story ? (

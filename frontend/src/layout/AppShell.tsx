@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { NOTIFICATIONS_CHANGED, unreadCount } from '../api/notifications'
 import { useAuth, useUser } from '../auth/AuthContext'
+import { initials } from '../format'
+import { Icon } from './icons'
 import { NAV } from './nav'
 
 export default function AppShell() {
@@ -36,11 +38,15 @@ export default function AppShell() {
     <div className="shell">
       <aside className="sidebar">
         <Link to="/requests" className="brand">
+          <span className="brand-mark" aria-hidden="true">
+            FH
+          </span>
           FeatureHub
         </Link>
         <nav aria-label="Main">
           {NAV.filter((item) => item.roles.includes(user.role)).map((item) => (
             <NavLink key={item.to} to={item.to} className="nav-item">
+              <Icon name={item.icon} />
               {item.label}
             </NavLink>
           ))}
@@ -63,14 +69,16 @@ export default function AppShell() {
               className="bell"
               aria-label={unread ? `Notifications (${unread} unread)` : 'Notifications'}
             >
-              Bell
+              <Icon name="notifications" size={20} />
               {unread > 0 && (
                 <span className="bell-count" aria-hidden="true">
                   {unread > 99 ? '99+' : unread}
                 </span>
               )}
             </Link>
-            <span className="avatar" aria-hidden="true" />
+            <span className="avatar" aria-hidden="true">
+              {initials(user.name)}
+            </span>
             <div>
               <div className="user-name">{user.name}</div>
               <div className="user-role">{user.role_label}</div>

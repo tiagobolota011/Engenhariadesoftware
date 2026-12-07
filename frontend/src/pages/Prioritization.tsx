@@ -192,7 +192,7 @@ export default function Prioritization() {
             <aside className="panel">
               <h2 className="panel-title">
                 AI Suggestion{' '}
-                <span className="badge">{suggestion.source === 'ai' ? 'Claude' : 'Score rule'}</span>
+                <span className={suggestion.source === 'ai' ? 'badge badge-ai' : 'badge'}>{suggestion.source === 'ai' ? 'Claude' : 'Score rule'}</span>
               </h2>
               <p className="muted">{suggestion.basis}</p>
               <ol className="suggestion">

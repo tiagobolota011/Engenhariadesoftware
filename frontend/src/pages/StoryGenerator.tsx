@@ -138,7 +138,7 @@ export default function StoryGenerator() {
           )}
           <div className="field">
             <label>
-              <span className="field-label">User story {byAi && <span className="badge">Claude draft</span>}</span>
+              <span className="field-label">User story {byAi && <span className="badge badge-ai">Claude draft</span>}</span>
               <textarea
                 className="input"
                 rows={3}
