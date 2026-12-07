@@ -71,7 +71,10 @@ def test_seed_demo_creates_personas_and_is_idempotent():
     call_command("seed_demo")
     call_command("seed_demo")
     assert Workspace.objects.count() == 1
-    roles = dict(Membership.objects.values_list("user__username", "role"))
+    personas = ["mariana", "pedro", "rui", "catarina", "duarte"]
+    roles = dict(
+        Membership.objects.filter(user__username__in=personas).values_list("user__username", "role")
+    )
     assert roles == {
         "mariana": Role.CUSTOMER,
         "pedro": Role.CUSTOMER,
@@ -88,4 +91,25 @@ def test_seed_demo_creates_personas_and_is_idempotent():
         "Ordering",
         "Payments",
     ]
-    assert FeatureRequest.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_seed_demo_creates_demo_requests_once():
+    from apps.collaboration.models import Comment
+    from apps.prioritization.models import Vote
+    from apps.requirements.models import UserStory
+
+    call_command("seed_demo")
+    call_command("seed_demo")
+    assert FeatureRequest.objects.count() == 10
+    schedule = FeatureRequest.objects.get(title="Schedule an order in advance")
+    assert schedule.status == "under_review"
+    # A Mariana vota neste pedido durante a demo.
+    assert not Vote.objects.filter(request=schedule, user__username="mariana").exists()
+    assert UserStory.objects.filter(status="approved").count() == 3
+    assert Comment.objects.filter(is_decision=True).count() == 1
+    released = FeatureRequest.objects.get(status="released")
+    assert released.versions.count() == 6
+    assert released.created_at < released.updated_at
+    # Os votantes extra não conseguem entrar.
+    assert not User.objects.get(username="ana").has_usable_password()

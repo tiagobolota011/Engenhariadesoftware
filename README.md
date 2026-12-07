@@ -170,7 +170,7 @@ uv run python manage.py seed_demo
 uv run python manage.py runserver
 ```
 
-Na primeira vez, o `uv sync` descarrega o Python e as dependências (1 a 2 minutos). O `migrate` cria as tabelas e o `seed_demo` cria as contas de teste; os dois podem ser repetidos sem problema, e convém correr o `migrate` depois de cada `git pull`. A API fica em http://localhost:8000.
+Na primeira vez, o `uv sync` descarrega o Python e as dependências (1 a 2 minutos). O `migrate` cria as tabelas e o `seed_demo` cria as contas de teste e, se ainda não houver pedidos, 10 pedidos de exemplo com votos, comentários, estimativas e 3 user stories aprovadas (a história dos cenários, com datas recuadas para o histórico e o dashboard). Os votos vêm também de 8 clientes extra (ana, bruno, carla…) que não podem entrar na aplicação. Os dois comandos podem ser repetidos sem problema, e convém correr o `migrate` depois de cada `git pull`. A API fica em http://localhost:8000.
 
 ### 7. Arrancar o frontend (terminal 2)
 
@@ -245,6 +245,7 @@ Este caminho ainda não foi testado num computador com Docker. Se o `--build` fa
 | `password authentication failed for user "featurehub"` | O utilizador da base de dados não existe ou tem outra password | Repete o passo 3 |
 | `connection refused` ao arrancar a API | O PostgreSQL está parado | macOS: `brew services start postgresql@16`. Windows, como administrador: `Start-Service postgresql-x64-16` |
 | O login responde "Invalid username or password." | As contas ainda não foram criadas | `uv run python manage.py seed_demo` (passo 6) |
+| Não aparecem os pedidos de exemplo | A base de dados já tinha pedidos (o `seed_demo` só os cria numa base vazia) | Apaga a base de desenvolvimento e cria-a de novo: `docker compose down -v`, `docker compose up -d db`, `uv run python manage.py migrate` e `uv run python manage.py seed_demo`. Perdes os dados locais. |
 | A página mostra erros ao carregar dados depois de um `git pull` | Faltam migrações novas | `uv run python manage.py migrate` |
 | `npx vitest run` falha logo ao arrancar | O Node é anterior ao 22.22 | `node -v`; instala a versão LTS mais recente |
 | Windows: `running scripts is disabled on this system` | O PowerShell bloqueia scripts | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
