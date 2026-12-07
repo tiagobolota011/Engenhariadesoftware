@@ -250,6 +250,12 @@ export default function RequestDetail() {
         </div>
 
         <aside>
+          {/* A equipa (não os clientes) abre a User Story quando o pedido já foi aprovado. */}
+          {item.assessment && current >= 2 && item.status !== 'rejected' && (
+            <p className="panel">
+              <Link to={`/user-stories/${item.id}`}>User story →</Link>
+            </p>
+          )}
           {item.assessment && (
             <form className="panel" onSubmit={assess}>
               <h2 className="section-label">{item.can_assess ? 'Assessment · Product Owner only' : 'Assessment'}</h2>

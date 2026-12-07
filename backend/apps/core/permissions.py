@@ -20,3 +20,12 @@ class IsProductOwner(IsMember):
             super().has_permission(request, view)
             and request.user.membership.role == Role.PRODUCT_OWNER
         )
+
+
+class IsTeam(IsMember):
+    """Qualquer membro da equipa (PO, programador, gestor); os clientes ficam de fora."""
+
+    def has_permission(self, request, view) -> bool:
+        return (
+            super().has_permission(request, view) and request.user.membership.role != Role.CUSTOMER
+        )
