@@ -28,3 +28,9 @@ def test_require_env_returns_value():
 def test_module_apps_installed():
     labels = {config.label for config in apps.get_app_configs()}
     assert MODULE_LABELS <= labels
+
+
+def test_development_does_not_force_https(settings):
+    # Os testes, o CI e o docker-compose carregam as definições com DJANGO_DEBUG=1.
+    assert settings.SECURE_SSL_REDIRECT is False
+    assert settings.SECURE_HSTS_SECONDS == 0
