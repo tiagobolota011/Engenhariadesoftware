@@ -64,6 +64,17 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
+# HTTPS em produção (check --deploy, SCRUM-96). Em DEBUG fica desligado; fora dele
+# liga-se por omissão e cada valor pode mudar por variável de ambiente.
+SECURE_SSL_REDIRECT = os.environ.get("DJANGO_SECURE_SSL_REDIRECT", "0" if DEBUG else "1") == "1"
+SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_SECURE_HSTS_SECONDS", "0" if DEBUG else "3600"))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
+# Sem HSTS preload: inscreve o domínio na lista dos browsers e é difícil de desfazer.
+SILENCED_SYSTEM_CHECKS = ["security.W021"]
+if os.environ.get("DJANGO_BEHIND_HTTPS_PROXY") == "1":
+    # O HTTPS termina num proxy à frente da API, que indica o protocolo original neste cabeçalho.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
