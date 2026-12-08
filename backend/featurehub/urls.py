@@ -15,4 +15,5 @@ urlpatterns = [
     path("api/", include("apps.requirements.urls")),
     path("api/", include("apps.roadmap.urls")),
     path("api/", include("apps.backlog.urls")),
+    path("api/", include("apps.analytics.urls")),
 ]
