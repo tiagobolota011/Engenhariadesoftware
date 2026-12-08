@@ -216,3 +216,19 @@ export type Backlog = {
   my_tasks: (BacklogTask & { request: { id: number; key: string; title: string; description: string } })[]
   can_plan: boolean
 }
+
+/** Tempo em dias (média e mediana) e quantos pedidos entraram no cálculo. */
+export type TimeSummary = { average: number | null; median: number | null; count: number }
+
+export type Dashboard = {
+  total: number
+  by_status: { status: RequestStatus; label: string; count: number }[]
+  by_category: { name: string; count: number }[]
+  decisions: { approved: number; rejected: number }
+  lead_time: TimeSummary
+  cycle_time: TimeSummary
+  released_per_week: { week: string; count: number }[]
+  team_load: { team: string; open_tasks: number }[]
+  releases: { name: string; release_date: string; features: number; released: number; progress: number }[]
+  roadmap_progress: number
+}

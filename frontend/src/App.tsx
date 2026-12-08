@@ -4,6 +4,7 @@ import { AuthProvider } from './auth/AuthProvider'
 import AppShell from './layout/AppShell'
 import Backlog from './pages/Backlog'
 import ComingSoon from './pages/ComingSoon'
+import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
 import MyRequests from './pages/MyRequests'
 import Notifications from './pages/Notifications'
@@ -17,9 +18,7 @@ import SubmitRequest from './pages/SubmitRequest'
 import Traceability from './pages/Traceability'
 import UserStories from './pages/UserStories'
 
-const PLANNED = [
-  ['dashboard', 'Analytics Dashboard'],
-]
+const PLANNED: [string, string][] = []
 
 function Screens() {
   const { user } = useAuth()
@@ -38,6 +37,7 @@ function Screens() {
         <Route path="/traceability" element={<Traceability />} />
         <Route path="/roadmap" element={<Roadmap />} />
         <Route path="/backlog" element={<Backlog />} />
+        <Route path="/dashboard" element={<Dashboard />} />
         {PLANNED.map(([path, title]) => (
           <Route key={path} path={`/${path}`} element={<ComingSoon title={title} />} />
         ))}

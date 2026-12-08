@@ -1,0 +1,15 @@
+/* Dashboard (WF-10/11): cartões com números e barras simples, sem biblioteca de gráficos. */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 8px; }
+.stat { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); }
+.stat-value { font-size: 26px; font-weight: 700; line-height: 1.2; }
+.stat-label { color: var(--ink-soft); font-size: 13px; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+.chart-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) 48px; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; }
+.chart-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-soft); }
+.chart-track { height: 14px; border-radius: 4px; background: var(--line-soft); overflow: hidden; }
+.chart-fill { height: 100%; border-radius: 4px; background: var(--strong); }
+.chart-value { text-align: right; font-variant-numeric: tabular-nums; }
+.columns { display: flex; align-items: flex-end; gap: 8px; height: 140px; padding-top: 8px; }
+.column { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 12px; }
+.column-fill { width: 100%; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--strong); }
+.column-label { margin-top: 4px; color: var(--ink-soft); white-space: nowrap; }
