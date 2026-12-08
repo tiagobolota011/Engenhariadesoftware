@@ -223,19 +223,49 @@ Para parar um processo, carrega em `Ctrl+C` no terminal dele. Nas vezes seguinte
 
 ### Alternativa: Docker Desktop
 
-Com o [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado, um comando substitui os passos 1 e 3 a 7, em macOS e em Windows:
+Com o [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado, o Docker substitui os passos 1 e 3 a 7, em macOS e em Windows. Arranca quatro serviços: `db` (PostgreSQL 16), `api` (Django, aplica as migrações ao arrancar), `worker` e `web` (Vite).
+
+A porta 5432 tem de estar livre. Se também tens o PostgreSQL instalado, para-o primeiro (macOS: `brew services stop postgresql@16`; Windows, como administrador: `Stop-Service postgresql-x64-16`). As portas 8000 e 5173 também têm de estar livres, por isso fecha a API e o frontend locais.
+
+1. Na pasta do repositório, arranca tudo de raiz. O `down -v` apaga a base de dados do Docker; sem ele, os dados de uma execução anterior ficam.
+
+```bash
+docker compose down -v
+```
 
 ```bash
 docker compose up --build
 ```
 
-Noutro terminal, cria as contas de teste:
+2. Espera que apareçam `Starting development server at http://0.0.0.0:8000/` (API), `worker heartbeat db=up` (worker) e `VITE ... ready` (frontend). Da primeira vez, o `web` demora um ou dois minutos a correr o `npm ci`.
+
+3. Noutro terminal, cria as contas e os dados de demonstração. A password das contas é `featurehub`, ou o valor de `SEED_PASSWORD`.
 
 ```bash
 docker compose exec api python manage.py seed_demo
 ```
 
-Este caminho ainda não foi testado num computador com Docker. Se o `--build` falhar, usa a instalação local. A porta 5432 tem de estar livre: se também tens o PostgreSQL instalado, para-o primeiro.
+4. Abre http://localhost:5173 e entra, por exemplo, com `rui` (Product Owner).
+
+Para parar, usa `Ctrl+C` ou `docker compose down`; os dados ficam guardados até um `down -v`.
+
+Este caminho foi testado de raiz no Sprint 5 (SCRUM-96): os quatro serviços arrancam, o `seed_demo` corre dentro do contentor e o login funciona (`docs/evidencia/sprint5/10-docker-app-com-seed.png`).
+
+### Configuração de produção
+
+O `docker-compose.yml` é para desenvolvimento (`DJANGO_DEBUG=1` e servidor de desenvolvimento do Django). Numa implantação, define estas variáveis e confirma com `python manage.py check --deploy`, que não deve mostrar avisos:
+
+| Variável | Valor |
+| --- | --- |
+| `DJANGO_DEBUG` | `0` |
+| `DJANGO_SECRET_KEY` | Uma chave longa e aleatória (obrigatória fora de DEBUG), por exemplo `python -c "import secrets; print(secrets.token_urlsafe(50))"` |
+| `DJANGO_ALLOWED_HOSTS` | O nome do servidor, por exemplo `featurehub.example.com` |
+| `DATABASE_URL` | A base de dados de produção |
+| `DJANGO_BEHIND_HTTPS_PROXY` | `1` se o HTTPS terminar num proxy à frente da API (o proxy envia `X-Forwarded-Proto`) |
+| `DJANGO_SECURE_SSL_REDIRECT` | Por omissão `1` fora de DEBUG: pedidos HTTP são redirecionados para HTTPS. `0` se o proxy já o fizer |
+| `DJANGO_SECURE_HSTS_SECONDS` | Por omissão `3600` fora de DEBUG. Aumenta só depois de confirmar que o HTTPS funciona |
+
+Fora de DEBUG os cookies de sessão e CSRF só seguem por HTTPS. O HSTS preload está desligado de propósito (o aviso `security.W021` está silenciado), porque inscreve o domínio na lista dos browsers e é difícil de desfazer.
 
 ### Problemas comuns
 
@@ -366,7 +396,7 @@ A página de estado técnico está em http://localhost:5173/status.
 
 ## O que ainda não está implementado
 
-O ecrã Dashboard aparece no menu mas mostra "Em desenvolvimento" (tarefa do Sprint 5: SCRUM-95). Também não existem ainda: notificações por email (as notificações são só na aplicação), o processamento em segundo plano no worker (outbox), as métricas, o registo de utilizadores pela interface. Os avisos `check --deploy` sobre HSTS e redirecionamento HTTPS dependem da implantação (SCRUM-62).
+O ecrã Dashboard aparece no menu mas mostra "Em desenvolvimento" (tarefa do Sprint 5: SCRUM-95). Também não existem ainda: notificações por email (as notificações são só na aplicação), o processamento em segundo plano no worker (outbox), as métricas, o registo de utilizadores pela interface.
 
 ## Ferramenta de IA
 
