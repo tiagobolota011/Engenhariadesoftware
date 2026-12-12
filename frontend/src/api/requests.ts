@@ -66,4 +66,10 @@ export type AssessmentInput = {
 export const saveAssessment = (id: number, body: AssessmentInput) =>
   api<RequestDetail>(`/api/requests/${id}/assessment/`, { method: 'PATCH', body })
 
+export type RequestEdit = NewRequest & { version: number }
+
+/** O autor edita o pedido (SCRUM-97); 412 se outra pessoa o mudou entretanto. */
+export const updateRequest = (id: number, body: RequestEdit) =>
+  api<RequestDetail>(`/api/requests/${id}/`, { method: 'PATCH', body })
+
 export const publicRoadmap = () => api<PublicRoadmap>('/api/roadmap/public/')

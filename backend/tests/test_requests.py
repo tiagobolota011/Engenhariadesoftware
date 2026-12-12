@@ -161,3 +161,66 @@ def test_public_roadmap_exposes_only_title_and_category(login, customer, make_re
         "in_progress": [],
         "released": [],
     }
+
+
+# Edição pelo autor (FR-04, SCRUM-97)
+
+
+def test_author_edits_request_and_history_gets_a_version(login, customer, make_request):
+    item = make_request()
+    url = f"/api/requests/{item.id}/"
+    response = login(customer).patch(
+        url,
+        {"version": 1, "title": "Schedule a weekly order", "tags": ["weekly", "scheduling"]},
+        format="json",
+    )
+    assert response.status_code == 200
+    assert response.data["title"] == "Schedule a weekly order"
+    assert response.data["tags"] == ["scheduling", "weekly"]
+    assert response.data["version"] == 2
+    assert response.data["can_edit"] is True
+    # O cliente vê a edição no histórico (resumo público).
+    assert response.data["versions"][0]["summary"] == "Edited by the author: title, tags"
+
+
+def test_only_the_author_can_edit(login, customer2, po, make_request):
+    item = make_request()
+    url = f"/api/requests/{item.id}/"
+    for user in (customer2, po):
+        assert (
+            login(user).patch(url, {"version": 1, "title": "x"}, format="json").status_code == 403
+        )
+    assert login(po).get(url).data["can_edit"] is False
+
+
+def test_decided_requests_cannot_be_edited(login, customer, make_request):
+    item = make_request()
+    FeatureRequest.objects.filter(pk=item.pk).update(status=Status.APPROVED)
+    url = f"/api/requests/{item.id}/"
+    assert login(customer).get(url).data["can_edit"] is False
+    response = login(customer).patch(url, {"version": 1, "title": "x"}, format="json")
+    assert response.status_code == 400
+
+
+def test_edit_with_an_old_version_is_refused(login, customer, make_request):
+    item = make_request()
+    url = f"/api/requests/{item.id}/"
+    api = login(customer)
+    assert api.patch(url, {"version": 1, "title": "First edit"}, format="json").status_code == 200
+    stale = api.patch(url, {"version": 1, "title": "Second edit"}, format="json")
+    assert stale.status_code == 412
+    item.refresh_from_db()
+    assert item.title == "First edit"
+
+
+def test_edit_validates_fields(login, customer, make_request):
+    item = make_request()
+    response = login(customer).patch(
+        f"/api/requests/{item.id}/",
+        {"version": 1, "title": "", "category": 999, "tags": "not a list"},
+        format="json",
+    )
+    assert response.status_code == 400
+    assert set(response.data) == {"title", "category", "tags"}
+    item.refresh_from_db()
+    assert item.version == 1

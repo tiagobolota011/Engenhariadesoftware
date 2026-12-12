@@ -83,6 +83,9 @@ def detail(item: FeatureRequest, user) -> dict:
                 "effort": assessment.effort if assessment else None,
             },
             "can_assess": is_po,
+            # O autor pode corrigir o pedido enquanto ainda não foi decidido (SCRUM-97).
+            "can_edit": item.author_id == user.id
+            and item.status in (Status.SUBMITTED, Status.UNDER_REVIEW),
             "next_statuses": [
                 {"value": value, "label": Status(value).label}
                 for value in (TRANSITIONS[item.status] if is_po else [])
