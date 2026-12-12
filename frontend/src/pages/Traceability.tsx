@@ -4,6 +4,9 @@ import { listTraceability } from '../api/stories'
 import type { TraceRow } from '../api/types'
 import Badge from '../components/Badge'
 
+// Nomes dos estados das tarefas do backlog.
+const TASK_LABELS: Record<string, string> = { todo: 'To do', in_progress: 'In progress', review: 'Review', done: 'Done' }
+
 /** WF-08 · Traceability: Pedido → User Story → Tarefas, com o contexto do cliente (UC-11). */
 export default function Traceability() {
   const [rows, setRows] = useState<TraceRow[] | null>(null)
@@ -68,7 +71,8 @@ export default function Traceability() {
               ) : (
                 tasks.map((task) => (
                   <div key={task.id} className="card">
-                    {task.title} <Badge>{task.status}</Badge>
+                    {task.title} <Badge>{TASK_LABELS[task.status] ?? task.status}</Badge>
+                    <div className="muted">{task.assignee ?? 'Unassigned'}</div>
                   </div>
                 ))
               )}

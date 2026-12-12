@@ -2,7 +2,9 @@
 
 import pytest
 
+from apps.backlog.models import BacklogItem, Task
 from apps.collaboration.models import Comment
+from apps.core.auth_views import display_name
 from apps.requests.models import RequestVersion
 from apps.requirements.models import UserStory
 
@@ -136,6 +138,12 @@ def test_traceability_shows_chain_and_customer_context(
     assert row["story"]["key"] == "US-001"
     assert row["latest_customer_comment"]["body"] == "I'd use this weekly"
     assert row["tasks"] == []
+    # Com uma tarefa no backlog, a cadeia fica completa: pedido → story → tarefa.
+    item = BacklogItem.objects.create(request=approved)
+    Task.objects.create(item=item, title="Slot picker", assignee=developer, status="in_progress")
+    row = login(developer).get("/api/traceability/").data[0]
+    assert [(t["title"], t["status"]) for t in row["tasks"]] == [("Slot picker", "in_progress")]
+    assert row["tasks"][0]["assignee"] == display_name(developer)
 
 
 def test_story_list_shows_approved_requests(login, po, approved, make_request):
