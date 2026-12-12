@@ -6,6 +6,7 @@ import { addComment, getRequest, markDecision, removeDecision, saveAssessment } 
 import type { RequestDetail as Detail, Member, RequestStatus } from '../api/types'
 import { useUser } from '../auth/AuthContext'
 import Badge from '../components/Badge'
+import EditRequestForm from '../components/EditRequestForm'
 import VoteButton from '../components/VoteButton'
 import { formatDate } from '../format'
 
@@ -57,6 +58,8 @@ export default function RequestDetail() {
   const [status, setStatus] = useState<string>('')
   const [saved, setSaved] = useState('')
   const [saveError, setSaveError] = useState('')
+  const [editing, setEditing] = useState(false)
+  const [edited, setEdited] = useState('')
   const me = useUser()
   const [members, setMembers] = useState<Member[]>([])
 
@@ -177,7 +180,14 @@ export default function RequestDetail() {
             · by {item.author_name} · {formatDate(item.created_at)}
           </p>
         </div>
-        <VoteButton id={item.id} title={item.title} votes={item.votes} voted={item.voted} layout="inline" onChange={(state) => setItem((now) => (now ? { ...now, ...state } : now))} />
+        <div className="head-actions">
+          {item.can_edit && !editing && (
+            <button type="button" className="btn" onClick={() => { setEdited(''); setEditing(true) }}>
+              Edit
+            </button>
+          )}
+          <VoteButton id={item.id} title={item.title} votes={item.votes} voted={item.voted} layout="inline" onChange={(state) => setItem((now) => (now ? { ...now, ...state } : now))} />
+        </div>
       </div>
 
       <ol className="stepper" aria-label="Request status">
@@ -191,9 +201,25 @@ export default function RequestDetail() {
 
       <div className="two-columns">
         <div>
-          <h2 className="section-label">Description</h2>
-          <p className="prose">{item.description}</p>
-          {item.importance && (
+          {edited && <p className="banner banner-success">{edited}</p>}
+          {editing ? (
+            <EditRequestForm
+              item={item}
+              onCancel={() => setEditing(false)}
+              onStale={() => void load()}
+              onSaved={(data) => {
+                show(data)
+                setEditing(false)
+                setEdited('Changes saved. A new version was added to the history.')
+              }}
+            />
+          ) : (
+            <>
+              <h2 className="section-label">Description</h2>
+              <p className="prose">{item.description}</p>
+            </>
+          )}
+          {!editing && item.importance && (
             <>
               <h2 className="section-label">Why this matters</h2>
               <p className="prose">{item.importance}</p>

@@ -144,11 +144,40 @@ const detail = (over: Record<string, unknown> = {}) =>
     ],
     assessment: null,
     can_assess: false,
+    can_edit: false,
     next_statuses: [],
     ...over,
   })
 
 describe('Request detail', () => {
+  it('lets the author edit the request with the version seen', async () => {
+    const mine = detail({ can_edit: true })
+    const api = mockApi({
+      ...categories,
+      'GET /api/requests/42/': { body: mine },
+      'PATCH /api/requests/42/': { body: { ...mine, title: 'Schedule a weekly order', version: 3 } },
+    })
+    renderAt('/requests/42')
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+    const title = screen.getByLabelText('Title *')
+    await userEvent.clear(title)
+    await userEvent.type(title, 'Schedule a weekly order')
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(await screen.findByText('Changes saved. A new version was added to the history.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Schedule a weekly order' })).toBeInTheDocument()
+    expect(api.calls.find((c) => c.key === 'PATCH /api/requests/42/')?.body).toMatchObject({
+      version: 2,
+      title: 'Schedule a weekly order',
+    })
+  })
+
+  it('hides the edit button when the request cannot be edited', async () => {
+    mockApi({ 'GET /api/requests/42/': { body: detail() } })
+    renderAt('/requests/42')
+    await screen.findByRole('heading', { name: 'Schedule an order in advance' })
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+  })
+
   it('shows discussion and history, and hides the assessment from customers', async () => {
     mockApi({ 'GET /api/requests/42/': { body: detail() } })
     renderAt('/requests/42')

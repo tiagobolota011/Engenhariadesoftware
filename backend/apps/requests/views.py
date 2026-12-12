@@ -14,7 +14,7 @@ from apps.core.api import payload, text
 from apps.core.permissions import IsProductOwner
 from apps.prioritization.models import Assessment
 from apps.requests import serializers
-from apps.requests.models import TRANSITIONS, Category, Status
+from apps.requests.models import TRANSITIONS, Category, Status, Tag
 from apps.requests.services import (
     bump_version,
     create_request,
@@ -124,8 +124,95 @@ class SimilarRequestsView(APIView):
         return Response([serializers.summary(item, request.user) for item in candidates[:3]])
 
 
+# O autor só edita enquanto o pedido ainda não foi decidido (FR-04, SCRUM-97).
+EDITABLE = (Status.SUBMITTED, Status.UNDER_REVIEW)
+
+
 class RequestDetailView(APIView):
     def get(self, request: Request, pk: int) -> Response:
+        return Response(serializers.detail(get_request(request.user, pk), request.user))
+
+    @transaction.atomic
+    def patch(self, request: Request, pk: int) -> Response:
+        """O autor corrige o seu pedido; cada edição fica como nova versão no histórico."""
+        data = payload(request)
+        item = lock_request(request.user, pk)
+        if item.author_id != request.user.id:
+            return Response(
+                {"detail": "Only the author can edit this request."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        if item.status not in EDITABLE:
+            return Response(
+                {"detail": "Only submitted or under-review requests can be edited."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        version = _int(data.get("version"))
+        if version is None:
+            return Response({"version": [REQUIRED]}, status=status.HTTP_400_BAD_REQUEST)
+        if version != item.version:
+            return Response(
+                {
+                    "detail": "This request was changed by someone else. Reload and try again.",
+                    "version": item.version,
+                },
+                status=status.HTTP_412_PRECONDITION_FAILED,
+            )
+        errors: dict[str, list[str]] = {}
+        changed: list[str] = []
+        if "title" in data:
+            title = text(data["title"])
+            if not title:
+                errors["title"] = [REQUIRED]
+            elif len(title) > 200:
+                errors["title"] = ["Use at most 200 characters."]
+            elif title != item.title:
+                item.title = title
+                changed.append("title")
+        if "description" in data:
+            description = text(data["description"])
+            if not description:
+                errors["description"] = [REQUIRED]
+            elif description != item.description:
+                item.description = description
+                changed.append("description")
+        if "importance" in data:
+            importance = text(data["importance"])
+            if importance != item.importance:
+                item.importance = importance
+                changed.append("why it matters")
+        if "category" in data:
+            category = Category.objects.filter(
+                workspace_id=item.workspace_id, pk=_int(data["category"])
+            ).first()
+            if category is None:
+                errors["category"] = ["Choose a category from the list."]
+            elif category.pk != item.category_id:
+                item.category = category
+                changed.append("category")
+        tags = None
+        if "tags" in data:
+            if not isinstance(data["tags"], list):
+                errors["tags"] = ["Send tags as a list."]
+            else:
+                tags = normalise_tags(data["tags"])
+                if len(tags) > 8:
+                    errors["tags"] = ["Use at most 8 tags."]
+                elif tags != sorted(t.name for t in item.tags.all()):
+                    changed.append("tags")
+                else:
+                    tags = None
+        if errors:
+            return Response(errors, status=status.HTTP_400_BAD_REQUEST)
+        if changed:
+            item.save()
+            if tags is not None:
+                item.tags.set(
+                    Tag.objects.get_or_create(workspace_id=item.workspace_id, name=name)[0]
+                    for name in tags
+                )
+            summary = "Edited by the author: " + ", ".join(changed)
+            bump_version(item, request.user, summary, public=summary)
         return Response(serializers.detail(get_request(request.user, pk), request.user))
 
 

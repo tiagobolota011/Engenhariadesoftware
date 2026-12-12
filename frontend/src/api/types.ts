@@ -53,6 +53,7 @@ export type RequestDetail = RequestSummary & {
   versions: { number: number; actor_name: string; summary: string; created_at: string }[]
   assessment: { impact: number | null; effort: number | null } | null
   can_assess: boolean
+  can_edit: boolean
   next_statuses: { value: RequestStatus; label: string }[]
 }
 

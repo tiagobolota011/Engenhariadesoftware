@@ -348,6 +348,7 @@ Regras principais:
 - **Um voto por utilizador e pedido.**
 - **Estados:** Submitted → Under review → Approved ou Rejected → Planned → In progress → Released. Só o Product Owner muda o estado, um passo de cada vez.
 - **Score = votos × impacto ÷ esforço.** Sem estimativa, o pedido fica no fim da tabela.
+- **Edição pelo autor (Sprint 5, SCRUM-97, FR-04):** enquanto o pedido está Submitted ou Under review, o autor vê "Edit" no detalhe e pode mudar o título, a descrição, a categoria, as tags e o motivo. Cada edição cria uma versão visível também para os clientes ("Edited by the author: …") e usa o mesmo controlo de versão (HTTP 412 se outra pessoa mudou o pedido entretanto).
 - **Histórico:** cada alteração do Product Owner cria uma versão. Os clientes veem só as mudanças de estado e de decisão; o impacto, o esforço e os motivos de prioridade ficam para a equipa. Uma escrita feita sobre uma versão antiga é recusada (HTTP 412) em vez de apagar o trabalho de outra pessoa.
 - **Isolamento:** cada utilizador só vê os dados do seu workspace.
 - **Menções e notificações (Sprint 5):** escrever `@username` num comentário notifica esse membro do workspace, com ligação direta ao pedido; nomes desconhecidos, de outro workspace ou do próprio autor são ignorados. O autor de um pedido é notificado quando o Product Owner muda o estado ou regista uma decisão. Ninguém é notificado das suas próprias ações. Evidência em `docs/evidencia/sprint5`.
