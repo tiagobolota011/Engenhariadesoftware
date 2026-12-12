@@ -147,7 +147,7 @@ export type TraceRow = {
   request: StoryRequest
   story: Story
   latest_customer_comment: { author_name: string; body: string } | null
-  tasks: { id: number; title: string; status: string }[]
+  tasks: { id: number; title: string; status: string; assignee: string | null }[]
 }
 
 /** Roadmap (UC-04, WF-09). */

@@ -6,6 +6,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.backlog.services import tasks_for
 from apps.collaboration.models import Role
 from apps.core.api import payload, text
 from apps.core.auth_views import display_name
@@ -210,8 +211,8 @@ class TraceabilityView(APIView):
                     }
                     if latest
                     else None,
-                    # As tarefas vêm do módulo de backlog (SCRUM-91); ligam-se aqui quando entrar.
-                    "tasks": [],
+                    # Tarefas do backlog (SCRUM-91) ligadas a este pedido.
+                    "tasks": tasks_for(item),
                 }
             )
         rows.sort(

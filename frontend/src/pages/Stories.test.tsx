@@ -107,4 +107,23 @@ describe('Traceability', () => {
     expect(screen.getByText(/Mariana Costa: “/)).toHaveTextContent('Weekly groceries')
     expect(screen.getByText('No tasks linked yet. Tasks come from the backlog.')).toBeInTheDocument()
   })
+
+  it('shows the backlog tasks of the request', async () => {
+    mockApi({
+      'GET /api/traceability/': {
+        body: [
+          {
+            request: { ...request, status: 'in_progress', status_label: 'In progress' },
+            story,
+            latest_customer_comment: null,
+            tasks: [{ id: 1, title: 'Slot picker in checkout', status: 'in_progress', assignee: 'Catarina Reis' }],
+          },
+        ],
+      },
+    })
+    renderAt('/traceability')
+    expect(await screen.findByText('Slot picker in checkout')).toBeInTheDocument()
+    expect(screen.getByText('Catarina Reis')).toBeInTheDocument()
+    expect(screen.queryByText('No tasks linked yet. Tasks come from the backlog.')).not.toBeInTheDocument()
+  })
 })
